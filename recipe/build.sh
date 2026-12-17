@@ -3,11 +3,23 @@
 # Run GLIBC check
 check-glibc bin/* lib/*.so.* lib64/*.so.*
 
+# Stubs, pkg-config files, and Fortran bindings come from the CUDA Toolkit archive in ctk/
+if [[ -d ctk ]]; then
+    mv ctk/lib/stubs lib/
+    mv ctk/pkg-config .
+    [[ -d ctk/src ]] && mv ctk/src .
+    rm -rf ctk
+fi
+
 # Install to conda style directories
 [[ -d lib64 ]] && mv lib64 lib
 mkdir -p ${PREFIX}/lib
-[[ -d pkg-config ]] && mv pkg-config ${PREFIX}/lib/pkgconfig
-[[ -d "$PREFIX/lib/pkgconfig" ]] && sed -E -i "s|cudaroot=.+|cudaroot=$PREFIX|g" $PREFIX/lib/pkgconfig/cublas*.pc
+if [[ -d pkg-config ]]; then
+    mkdir -p ${PREFIX}/lib/pkgconfig
+    mv pkg-config/* ${PREFIX}/lib/pkgconfig/
+    rmdir pkg-config
+    sed -E -i "s|cudaroot=.+|cudaroot=$PREFIX|g" $PREFIX/lib/pkgconfig/cublas*.pc
+fi
 
 [[ ${target_platform} == "linux-64" ]] && targetsDir="targets/x86_64-linux"
 [[ ${target_platform} == "linux-ppc64le" ]] && targetsDir="targets/ppc64le-linux"

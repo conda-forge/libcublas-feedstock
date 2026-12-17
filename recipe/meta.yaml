@@ -1,5 +1,6 @@
 {% set name = "libcublas" %}
-{% set version = "12.9.2.10" %}
+{% set version = "12.9.3.13" %}
+{% set ctk_libcublas_version = "12.9.2.10" %}
 {% set cuda_version = "12.9" %}
 {% set platform = "linux-x86_64" %}  # [linux64]
 {% set platform = "linux-ppc64le" %}  # [ppc64le]
@@ -17,14 +18,20 @@ package:
   version: {{ version }}
 
 source:
-  url: https://developer.download.nvidia.com/compute/cuda/redist/{{ name }}/{{ platform }}/{{ name }}-{{ platform }}-{{ version }}-archive.{{ extension }}
-  sha256: c80a724aafa1ee49110b0d3385316ea54d418b03e796e91e8f0b47d52f8022fd  # [linux64]
-  sha256: da12f27cc758a5bfcc98dba81670eb67e4a10e994587a1183879c96726009a49  # [aarch64]
-  sha256: 62782c354e1536118caab8fe5fd295ac5fd9076e4814aba0bdaf032fe2b833ae  # [win]
+  - url: https://developer.download.nvidia.com/compute/cublas/redist/{{ name }}/{{ platform }}/{{ name }}-{{ platform }}-{{ version }}_cuda12-archive.{{ extension }}
+    sha256: 4f36e3d1725e8d95a1e5dc2f52d311eecf32b33fb71ac1ec3bd895c4f7f5efe4  # [linux64]
+    sha256: b624095abf8d3e317682d2c190c62f65a866a56d0ae7446cd651475182233956  # [aarch64]
+  # The cuBLAS patch archive does not ship stubs, pkg-config files, or Fortran bindings (src),
+  # so build.sh takes them from this CUDA Toolkit archive
+  - url: https://developer.download.nvidia.com/compute/cuda/redist/{{ name }}/{{ platform }}/{{ name }}-{{ platform }}-{{ ctk_libcublas_version }}-archive.{{ extension }}
+    sha256: c80a724aafa1ee49110b0d3385316ea54d418b03e796e91e8f0b47d52f8022fd  # [linux64]
+    sha256: da12f27cc758a5bfcc98dba81670eb67e4a10e994587a1183879c96726009a49  # [aarch64]
+    folder: ctk
 
 build:
   number: 0
-  skip: true  # [osx or ppc64le]
+  # The cuBLAS 12.9.3 patch release has no Windows archive
+  skip: true  # [osx or ppc64le or win]
   script_env:
     - component_name={{ name }}
 
